@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
 import { User, IUser } from '../models/User';
 import { ApiError } from '../utils/ApiError';
 import { config } from '../config';
@@ -7,7 +7,7 @@ import { config } from '../config';
 const generateToken = (userId: string): string => {
   return jwt.sign({ id: userId }, config.jwt.secret, {
     expiresIn: config.jwt.expiresIn,
-  });
+  } as SignOptions);
 };
 
 const formatUserResponse = (user: IUser) => ({
@@ -48,7 +48,7 @@ export const register = async (
       username: finalUsername,
     });
 
-    const token = generateToken(user._id as string);
+    const token = generateToken(user._id.toString());
 
     res.status(201).json({
       success: true,
@@ -94,7 +94,7 @@ export const login = async (
       throw new ApiError(401, 'Invalid credentials');
     }
 
-    const token = generateToken(user._id as string);
+    const token = generateToken(user._id.toString());
 
     res.json({
       success: true,
